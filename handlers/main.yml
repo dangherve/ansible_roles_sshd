@@ -1,0 +1,9 @@
+---
+
+- name: check sshd configuration
+  shell: "sshd -T"
+  register: result
+  changed_when: "result.rc != 0"
+
+- name: reload sshd
+  action: service name=sshd state=reloaded

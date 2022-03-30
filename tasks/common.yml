@@ -1,0 +1,43 @@
+---
+
+- name: Find ssh version
+  shell: "ssh -V 2>&1 | sed 's/OpenSSH_//; s/p.*$//'"
+  changed_when: False
+  register: ssh_version
+  tags: sshd
+
+- name: Setup correctly AuthorizedKeysFile
+  lineinfile:
+    dest: /etc/ssh/sshd_config
+    backup: no
+    regexp: '^AuthorizedKeysFile'
+    line: 'AuthorizedKeysFile   .ssh/authorized_keys .ssh/authorized_keys2 # modify by ansible'
+  notify:
+    - check sshd configuration
+    - reload sshd
+  when: "ssh_version.stdout > '5.9'"
+  tags: sshd
+
+- name: Don't allow root to connect with a password
+  lineinfile:
+    dest: /etc/ssh/sshd_config
+    backup: no
+    regexp: '^PermitRootLogin'
+    line: 'PermitRootLogin without-password # modify by Ansible'
+  notify:
+    - check sshd configuration
+    - reload sshd
+  tags: sshd
+
+- name: Setup correctly AllowUsers
+  lineinfile:
+    dest: /etc/ssh/sshd_config
+    backup: yes
+    regexp: '^AllowUsers'
+    line: 'AllowUsers   .ssh/authorized_keys # modify by ansible'
+  notify:
+    - check sshd configuration
+    - reload sshd
+  when: "AllowUsers is defined"
+  tags: sshd
+
