@@ -22,7 +22,7 @@
   lineinfile:
     dest: /etc/ssh/sshd_config
     backup: no
-    regexp: '^PermitRootLogin'
+    regexp: '^#?PermitRootLogin'
     line: 'PermitRootLogin without-password # modify by Ansible'
   notify:
     - check sshd configuration
@@ -34,10 +34,24 @@
     dest: /etc/ssh/sshd_config
     backup: yes
     regexp: '^AllowUsers'
-    line: 'AllowUsers   .ssh/authorized_keys # modify by ansible'
+    line: 'AllowUsers   .ssh/authorized_keys # modify by Ansible'
   notify:
     - check sshd configuration
     - reload sshd
   when: "AllowUsers is defined"
   tags: sshd
 
+- name: ALLOW password auth
+  lineinfile:
+    dest: /etc/ssh/sshd_config
+    backup: yes
+    regexp: '^PasswordAuthentication'
+    line: 'PasswordAuthentication yes# modify by Ansible'
+  notify:
+    - check sshd configuration
+    - reload sshd
+  when: "PasswordConnection == True"
+  tags: sshd
+
+- include_tasks: otp.yml
+  when: "PasswordConnection == False"

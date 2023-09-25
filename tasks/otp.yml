@@ -1,0 +1,48 @@
+
+- name: DENY password auth
+  lineinfile:
+    dest: /etc/ssh/sshd_config
+    backup: yes
+    regexp: '^PasswordAuthentication'
+    line: 'PasswordAuthentication no # modify by Ansible'
+  notify:
+    - check sshd configuration
+    - reload sshd
+  tags: sshd
+
+- name: Copy systemd ssh otp service file to server
+  copy:
+    src: sshd_otp.service
+    dest: /lib/systemd/system/
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - reload systemctl
+
+- name: ssh otp conf
+  copy:
+    src: sshd_otp.conf
+    dest: /etc/ssh/sshd_otp_config
+  notify:
+    - reload sshd_otp
+  tags: sshd
+
+- name: Install common packages on Debian family
+  apt:
+    name: "libpam-google-authenticator"
+    update_cache: yes
+    state: present
+
+- name: add otp password auth
+  lineinfile:
+    dest: /etc/pam.d/sshd
+    insertafter: "auth required pam_google_authenticator.so"
+    line: 'auth required pam_google_authenticator.so  # modify by Ansible'
+    create: yes
+
+
+
+
+
+

@@ -7,3 +7,9 @@
 
 - name: reload sshd
   action: service name=sshd state=reloaded
+
+- name: reload systemctl
+  command: systemctl daemon-reload
+
+- name: reload sshd_otp
+  action: service name=sshd_otp state=reloaded enabled=yes
