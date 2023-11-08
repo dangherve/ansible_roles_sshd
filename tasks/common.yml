@@ -46,12 +46,12 @@
     dest: /etc/ssh/sshd_config
     backup: yes
     regexp: '^PasswordAuthentication'
-    line: 'PasswordAuthentication yes# modify by Ansible'
+    line: 'PasswordAuthentication yes # modify by Ansible'
   notify:
     - check sshd configuration
     - reload sshd
-  when: "PasswordConnection == True"
+  when: sshPasswordConnection  is defined
   tags: sshd
 
 - include_tasks: otp.yml
-  when: "PasswordConnection == False"
+  when: sshOTP is defined
