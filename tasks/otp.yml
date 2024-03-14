@@ -6,7 +6,6 @@
     regexp: '^PasswordAuthentication'
     line: 'PasswordAuthentication no # modify by Ansible'
   notify:
-    - check sshd configuration
     - reload sshd
   tags: sshd
 

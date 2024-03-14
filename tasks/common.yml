@@ -13,7 +13,6 @@
     regexp: '^AuthorizedKeysFile'
     line: 'AuthorizedKeysFile   .ssh/authorized_keys .ssh/authorized_keys2 # modify by ansible'
   notify:
-    - check sshd configuration
     - reload sshd
   when: "ssh_version.stdout > '5.9'"
   tags: sshd
@@ -25,7 +24,6 @@
     regexp: '^#?PermitRootLogin'
     line: 'PermitRootLogin without-password # modify by Ansible'
   notify:
-    - check sshd configuration
     - reload sshd
   tags: sshd
 
@@ -36,7 +34,6 @@
     regexp: '^AllowUsers'
     line: 'AllowUsers   .ssh/authorized_keys # modify by Ansible'
   notify:
-    - check sshd configuration
     - reload sshd
   when: "AllowUsers is defined"
   tags: sshd
@@ -48,7 +45,6 @@
     regexp: '^PasswordAuthentication'
     line: 'PasswordAuthentication yes # modify by Ansible'
   notify:
-    - check sshd configuration
     - reload sshd
   when: sshPasswordConnection  is defined
   tags: sshd
