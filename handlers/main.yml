@@ -8,3 +8,7 @@
 
 - name: reload sshd_otp
   action: service name=sshd_otp state=reloaded enabled=yes
+
+- name: restart sshd
+  action: service name=sshd state=restarted
+

@@ -11,7 +11,7 @@
     dest: /etc/ssh/sshd_config
     backup: no
     regexp: '^AuthorizedKeysFile'
-    line: 'AuthorizedKeysFile   .ssh/authorized_keys .ssh/authorized_keys2 # modify by ansible'
+    line: 'AuthorizedKeysFile .ssh/authorized_keys # modify by ansible'
   notify:
     - reload sshd
   when: "ssh_version.stdout > '5.9'"
@@ -22,32 +22,32 @@
     dest: /etc/ssh/sshd_config
     backup: no
     regexp: '^#?PermitRootLogin'
-    line: 'PermitRootLogin without-password # modify by Ansible'
+    line: 'PermitRootLogin prohibit-password # modify by Ansible'
   notify:
     - reload sshd
   tags: sshd
 
-- name: Setup correctly AllowUsers
+- name: ALLOW password auth request by var
   lineinfile:
     dest: /etc/ssh/sshd_config
-    backup: yes
-    regexp: '^AllowUsers'
-    line: 'AllowUsers   .ssh/authorized_keys # modify by Ansible'
-  notify:
-    - reload sshd
-  when: "AllowUsers is defined"
-  tags: sshd
-
-- name: ALLOW password auth
-  lineinfile:
-    dest: /etc/ssh/sshd_config
-    backup: yes
-    regexp: '^PasswordAuthentication'
-    line: 'PasswordAuthentication yes # modify by Ansible'
+    backup: no
+    regexp: '^#?PasswordAuthentication'
+    line: 'PasswordAuthentication yes # modify by Ansible password allow by variable'
   notify:
     - reload sshd
   when: sshPasswordConnection  is defined
   tags: sshd
 
-- include_tasks: otp.yml
-  when: sshOTP is defined
+- name: DENY password auth
+  lineinfile:
+    dest: /etc/ssh/sshd_config
+    backup: no
+    regexp: '^#?PasswordAuthentication'
+    line: 'PasswordAuthentication no # modify by Ansible password KEY ONLY'
+  notify:
+    - reload sshd
+  when: sshPasswordConnection is not  defined
+  tags: sshd
+
+
+

@@ -2,3 +2,6 @@
 
 - include_tasks: common.yml
   when: ansible_os_family == 'Debian' and ansible_distribution_release != 'NA'
+
+- include_tasks: otp.yml
+  when: sshOTP is defined
