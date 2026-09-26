@@ -56,6 +56,17 @@
   tags: sshd
 
 
+- name: ALLOW password auth request by var
+  lineinfile:
+    dest: /etc/ssh/sshd_otp_config
+    backup: no
+    regexp: '^#?PasswordAuthentication'
+    line: 'PasswordAuthentication yes # modify by Ansible password allow by variable'
+  notify:
+    - reload sshd
+  tags: sshd
+
+
 - name: Copy systemd ssh otp service file to server
   copy:
     src: sshd_otp.service
